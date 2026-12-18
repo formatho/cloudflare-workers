@@ -10,7 +10,13 @@
 #   transients (guards the 2026-09-26 drift class: stale root-slug URLs 404ing after
 #   the /tools/* move). Retry history is printed after the results table.
 # Drift checks: local wrangler.toml worker names vs advertised URLs (both directions).
-# Exit 0 = all green; exit 1 = any live failure or drift mismatch.
+# Exit 0 = all green; exit 1 = any live failure or drift mismatch; exit 2 = zone-down:
+#   formatho.com unreachable (parked/down), so backlink probes yield no HTTP status at
+#   all (curl 000 = connection/TLS/DNS failure — can never be link rot; rot always
+#   answers 404/410/5xx). Those rows report as ZONEDOWN (unverified, not FAIL) and
+#   HTTP 4xx/5xx backlinks still FAIL. Auto-reverts to exit 0 once the zone restores.
+#   Added 2026-12-18 during the parked-zone P0 so daily sweeps stay truthful through
+#   a formatho.com outage instead of false-FAILing every row.
 #
 # Usage: scripts/fleet-health.sh [timeout_secs_per_request]
 set -u
@@ -30,6 +36,20 @@ export RETRY_LOG
 advertised=()
 while IFS= read -r u; do advertised+=("$u"); done < <(grep -oE "$BASE_RE" "$INDEX_SRC" | sort -u)
 echo "Advertised workers in tools-index: ${#advertised[@]}"
+
+# Zone pre-flight (parked-zone aware, 2026-12-18 P0): canary = the real sitemap URL.
+# A parked zone (e.g. ParkLogic) serves a 200 lander at / but fails content paths, so
+# a home-page 200 proves nothing; sitemap.xml answering no status (000) is the reliable
+# zone-down signal. While down: backlink 000s classify as ZONEDOWN and skip the retry.
+ZONE_DOWN=0
+zone_code=$(curl -s --max-time "$T" -o /dev/null -w '%{http_code}' https://formatho.com/sitemap.xml)
+if [ "$zone_code" = "000" ]; then
+  ZONE_DOWN=1
+  echo "ZONE-DOWN DETECTED: formatho.com/sitemap.xml -> 000 (zone parked/unreachable)."
+  echo "  Backlink connection failures (000) classify as ZONEDOWN rows, not FAILs;"
+  echo "  HTTP 4xx/5xx backlinks still FAIL as rot. Backlink retries skipped for 000s."
+fi
+export ZONE_DOWN
 echo "---"
 
 check_host() {
@@ -40,22 +60,33 @@ check_host() {
   sitemap_code=$(curl -s --max-time "$t" -o /dev/null -w '%{http_code}' "$base/sitemap.xml")
   api_code=$(curl -s --max-time "$t" -o /dev/null -w '%{http_code}' "$base/api")
   # Backlink check: landing must link formatho.com and every target must resolve 200.
-  local bl bl_total bl_ok bl_detail u code
+  # Zone-aware (2026-12-18 P0): a probe that yields NO HTTP status at all (000 =
+  # connection/TLS/DNS failure) can never be link rot — rot always answers with a
+  # status (404/410/5xx). 000s count as zone-down (unverified); statuses still rot.
+  local bl bl_total bl_ok bl_zd bl_rot bl_detail u code
   bl=$(grep -oE 'https://formatho\.com[/A-Za-z0-9._-]*' /tmp/fh-body.$$ 2>/dev/null | sed -e 's/[.,;]+$//' -e 's#/*$##' | sort -u)
   bl_total=$(printf '%s\n' "$bl" | grep -c . || true)
-  bl_ok=0; bl_detail=""
+  bl_ok=0; bl_zd=0; bl_rot=0; bl_detail=""
   while IFS= read -r u; do
     [ -z "$u" ] && continue
     # Probe the href exactly as published. Appending '/' forced a 301 hop on every
     # /tools/* link; a slow hop mid-sweep made curl report the stale 301 code —
     # the recurring "first-pass transient FAIL" (10-20, 10-21 PM).
     code=$(curl -s -L --max-time "$t" -o /dev/null -w '%{http_code}' "$u")
-    if [ "$code" != "200" ]; then
+    # Retry non-200s once for transients — except 000s while the zone is known down
+    # (canary fired): retrying a parked zone only burns the sweep's wall-clock.
+    if [ "$code" != "200" ] && { [ "${ZONE_DOWN:-0}" != "1" ] || [ "$code" != "000" ]; }; then
       sleep 1
       code=$(curl -s -L --max-time "$t" -o /dev/null -w '%{http_code}' "$u")
       [ "$code" = "200" ] && echo "$base $u retry-ok" >> "$RETRY_LOG"
     fi
-    if [ "$code" = "200" ]; then bl_ok=$((bl_ok+1)); else bl_detail="${bl_detail} ${u}:${code}"; fi
+    if [ "$code" = "200" ]; then
+      bl_ok=$((bl_ok+1))
+    elif [ "$code" = "000" ]; then
+      bl_zd=$((bl_zd+1)); bl_detail="${bl_detail} ${u}:000(zone-down)"
+    else
+      bl_rot=$((bl_rot+1)); bl_detail="${bl_detail} ${u}:${code}(rot)"
+    fi
   done <<< "$bl"
   # JSON-LD check: landing must carry structured data and every block must parse as JSON.
   ld_ok=1
@@ -82,9 +113,14 @@ sys.exit(0 if ok else 1)' /tmp/fh-body.$$ 2>/dev/null || ld_ok=0
   [ "$ld_ok" = "1" ] || ok=0
   [ "${cta_ok:-0}" -ge 1 ] 2>/dev/null || ok=0
   [ "${rel_ok:-0}" -ge 1 ] 2>/dev/null || ok=0
-  [ "${bl_total:-0}" -ge 1 ] && [ "$bl_ok" = "$bl_total" ] || ok=0
-  if [ "$ok" = "1" ]; then
+  [ "${bl_total:-0}" -ge 1 ] || ok=0
+  [ "$bl_rot" = "0" ] || ok=0
+  if [ "$ok" = "1" ] && [ "$bl_ok" = "$bl_total" ]; then
     row="OK    $base  (landing ${landing_code}/title, sitemap ${sitemap_code}, api ${api_code}, ld+json ok, cta ok, related ok, backlinks ${bl_ok}/${bl_total})"
+  elif [ "$ok" = "1" ]; then
+    # Only backlink failures are connection-level 000s (formatho.com zone down/parked):
+    # unverified, not rot — keep the row out of FAIL so an outage doesn't cry wolf.
+    row="ZONEDOWN $base  (landing ${landing_code}/title, sitemap ${sitemap_code}, api ${api_code}, ld+json ok, cta ok, related ok, backlinks ${bl_ok}/${bl_total} — ${bl_zd} unreachable-000, no rot codes:${bl_detail})"
   else
     [ "${bl_total:-0}" -ge 1 ] || bl_detail=" no-formatho-backlink"
     [ "$ld_ok" = "1" ] || bl_detail="${bl_detail} ld+json-missing-or-unparseable"
@@ -97,7 +133,9 @@ sys.exit(0 if ok else 1)' /tmp/fh-body.$$ 2>/dev/null || ld_ok=0
 export -f check_host
 
 printf '%s\n' "${advertised[@]}" | xargs -P 10 -I{} bash -c 'check_host "$@"' _ {} "$T" | sort | tee /tmp/fh-results.$$
+zdown=0
 grep -q '^FAIL' /tmp/fh-results.$$ && fail=1
+grep -q '^ZONEDOWN' /tmp/fh-results.$$ && zdown=1
 rm -f /tmp/fh-results.$$
 if [ -s "$RETRY_LOG" ]; then
   echo "--- backlink retries (transient, recovered) ---"
@@ -118,4 +156,10 @@ for u in "${advertised[@]}"; do
 done
 echo "local tool workers: ${#local_names[@]}"
 
-if [ "$fail" = "0" ]; then echo "RESULT: ALL GREEN"; exit 0; else echo "RESULT: FAILURES/DRIFT FOUND"; exit 1; fi
+if [ "$fail" = "1" ]; then
+  echo "RESULT: FAILURES/DRIFT FOUND"; exit 1
+elif [ "$zdown" = "1" ]; then
+  echo "RESULT: ZONE-DOWN (formatho.com unreachable — backlinks unverified, no rot codes; fleet rows otherwise green)"; exit 2
+else
+  echo "RESULT: ALL GREEN"; exit 0
+fi
