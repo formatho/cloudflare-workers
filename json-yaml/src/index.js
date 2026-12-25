@@ -542,7 +542,7 @@ async function handlePost(request) {
   }
 }
 
-const LLMS_TXT = "# JSON to YAML Converter Online — Free & Private API\n\n> Convert JSON to YAML and YAML to JSON free at the edge — clean 2-space output, strict validation, zero tracking. Full browser tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://json-yaml-formatho.filesformatho.workers.dev/\n- [JSON API]: https://json-yaml-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/json-yaml\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# JSON to YAML Converter Online — Free & Private API\n\n> Convert JSON to YAML and YAML to JSON free at the edge — clean 2-space output, strict validation, zero tracking. Full browser tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://json-yaml-formatho.filesformatho.workers.dev/\n- [JSON API]: https://json-yaml-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/json-yaml\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

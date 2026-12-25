@@ -156,7 +156,7 @@ try {
 }
 }
 
-const LLMS_TXT = "# URL Slug Generator Online — Free & Private\n\n> Turn any title into a clean, SEO-friendly URL slug — diacritics folded to ASCII. Free, privacy-first, zero tracking. Tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://slug-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://slug-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/slugify-string\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# URL Slug Generator Online — Free & Private\n\n> Turn any title into a clean, SEO-friendly URL slug — diacritics folded to ASCII. Free, privacy-first, zero tracking. Tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://slug-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://slug-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/slugify-string\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

@@ -336,7 +336,7 @@ async function handleApi(request, url) {
   }
 }
 
-const LLMS_TXT = "# XML Formatter Online (Pretty Print & Minify) — Free & Private\n\n> Format, validate, pretty-print and minify XML at the edge — free API with zero tracking. Validates well-formedness with line/column error positions. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://xml-formatter-formatho.filesformatho.workers.dev/\n- [JSON API]: https://xml-formatter-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/xml-formatter\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# XML Formatter Online (Pretty Print & Minify) — Free & Private\n\n> Format, validate, pretty-print and minify XML at the edge — free API with zero tracking. Validates well-formedness with line/column error positions. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://xml-formatter-formatho.filesformatho.workers.dev/\n- [JSON API]: https://xml-formatter-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/xml-formatter\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

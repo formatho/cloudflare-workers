@@ -177,7 +177,7 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${HOST}/api</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>`;
 
-const LLMS_TXT = "# ${esc(title || '')}\n\n> ${esc(description || '')} Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://meta-tag-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://meta-tag-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/meta-tag-generator\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# ${esc(title || '')}\n\n> ${esc(description || '')} Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://meta-tag-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://meta-tag-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/meta-tag-generator\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

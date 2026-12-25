@@ -175,7 +175,7 @@ function handleApi(request) {
   return parseUrl(target);
 }
 
-const LLMS_TXT = "# URL Parser Online — Break Any URL Into Its Components — Free & Private\n\n> Parse any URL into protocol, host, port, path, query params and hash as JSON — free, privacy-first edge API with zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://url-parser-formatho.filesformatho.workers.dev/\n- [JSON API]: https://url-parser-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/url-parser\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# URL Parser Online — Break Any URL Into Its Components — Free & Private\n\n> Parse any URL into protocol, host, port, path, query params and hash as JSON — free, privacy-first edge API with zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://url-parser-formatho.filesformatho.workers.dev/\n- [JSON API]: https://url-parser-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/url-parser\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

@@ -139,7 +139,7 @@ function handleApi(request) {
   }, { headers: JSON_HEADERS });
 }
 
-const LLMS_TXT = "# JWT Decoder Online — Free & Private | Formatho\n\n> Decode JWT header and payload claims instantly at the edge — free, privacy-first, zero tracking. Full browser-side JWT debugger on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://jwt-decoder-formatho.filesformatho.workers.dev/\n- [JSON API]: https://jwt-decoder-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/jwt\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# JWT Decoder Online — Free & Private | Formatho\n\n> Decode JWT header and payload claims instantly at the edge — free, privacy-first, zero tracking. Full browser-side JWT debugger on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://jwt-decoder-formatho.filesformatho.workers.dev/\n- [JSON API]: https://jwt-decoder-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/jwt\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

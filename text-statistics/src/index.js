@@ -177,7 +177,7 @@ async function handleApi(request) {
   return respondStats(text, url.searchParams.get('top'));
 }
 
-const LLMS_TXT = "# Text Statistics API (Word & Character Counter) — Free & Private\n\n> Free text statistics API: characters, words, unique words, sentences, paragraphs, lines, reading & speaking time, top words — one call, zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://text-statistics-formatho.filesformatho.workers.dev/\n- [JSON API]: https://text-statistics-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/text-statistics\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# Text Statistics API (Word & Character Counter) — Free & Private\n\n> Free text statistics API: characters, words, unique words, sentences, paragraphs, lines, reading & speaking time, top words — one call, zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://text-statistics-formatho.filesformatho.workers.dev/\n- [JSON API]: https://text-statistics-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/text-statistics\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

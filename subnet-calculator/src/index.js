@@ -195,7 +195,7 @@ function handleApi(request) {
   }, { headers: JSON_HEADERS });
 }
 
-const LLMS_TXT = "# IPv4 Subnet Calculator Online (CIDR) — Free & Private\n\n> Calculate IPv4 subnets from CIDR notation: network, broadcast, netmask, wildcard, first/last usable host, host count, class & private-range flags. Free, privacy-first API. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://subnet-calculator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://subnet-calculator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/ipv4-subnet-calculator\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# IPv4 Subnet Calculator Online (CIDR) — Free & Private\n\n> Calculate IPv4 subnets from CIDR notation: network, broadcast, netmask, wildcard, first/last usable host, host count, class & private-range flags. Free, privacy-first API. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://subnet-calculator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://subnet-calculator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/ipv4-subnet-calculator\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

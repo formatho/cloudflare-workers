@@ -208,7 +208,7 @@ async function api(request) {
   }
 }
 
-const LLMS_TXT = "# JSON to CSV Converter Online — Free & Private API\n\n> Convert JSON arrays to CSV instantly — auto headers, RFC 4180 escaping, custom delimiters. Free privacy-first edge API, zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://json-to-csv-formatho.filesformatho.workers.dev/\n- [JSON API]: https://json-to-csv-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/json-csv\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# JSON to CSV Converter Online — Free & Private API\n\n> Convert JSON arrays to CSV instantly — auto headers, RFC 4180 escaping, custom delimiters. Free privacy-first edge API, zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://json-to-csv-formatho.filesformatho.workers.dev/\n- [JSON API]: https://json-to-csv-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/json-csv\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

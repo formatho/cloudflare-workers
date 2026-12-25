@@ -190,7 +190,7 @@ function handleApi(request) {
   }
 }
 
-const LLMS_TXT = "# Percentage Calculator API (X% of Y, % Change) — Free & Private\n\n> Free percentage calculator API: X% of Y, X is what percent of Y, and percentage increase/decrease (percent change) — one call each, zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://percentage-calculator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://percentage-calculator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/percentage-calculator\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# Percentage Calculator API (X% of Y, % Change) — Free & Private\n\n> Free percentage calculator API: X% of Y, X is what percent of Y, and percentage increase/decrease (percent change) — one call each, zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://percentage-calculator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://percentage-calculator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/percentage-calculator\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

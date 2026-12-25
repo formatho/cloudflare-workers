@@ -233,7 +233,7 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 
-const LLMS_TXT = "# ULID Generator Online — Free & Private\n\n> Generate ULIDs instantly — sortable, 128-bit, Crockford Base32 IDs with crypto-secure randomness. Decode & validate ULIDs too. Free, privacy-first, zero tracking. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://ulid-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://ulid-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/ulid-generator\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# ULID Generator Online — Free & Private\n\n> Generate ULIDs instantly — sortable, 128-bit, Crockford Base32 IDs with crypto-secure randomness. Decode & validate ULIDs too. Free, privacy-first, zero tracking. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://ulid-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://ulid-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/ulid-generator\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

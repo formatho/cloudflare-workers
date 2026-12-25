@@ -275,7 +275,7 @@ async function handleApi(request, url) {
   }
 }
 
-const LLMS_TXT = "# AES-256-GCM Encrypt & Decrypt Online — Free & Private\n\n> Encrypt text with AES-256-GCM and PBKDF2-SHA256 key derivation at the edge — free API with zero tracking. Decrypt back with your password. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://aes-encryption-formatho.filesformatho.workers.dev/\n- [JSON API]: https://aes-encryption-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/encryption\n- [All 49 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# AES-256-GCM Encrypt & Decrypt Online — Free & Private\n\n> Encrypt text with AES-256-GCM and PBKDF2-SHA256 key derivation at the edge — free API with zero tracking. Decrypt back with your password. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://aes-encryption-formatho.filesformatho.workers.dev/\n- [JSON API]: https://aes-encryption-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/encryption\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

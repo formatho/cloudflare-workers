@@ -169,7 +169,7 @@ async function handleApi(request) {
   });
 }
 
-const LLMS_TXT = "# HMAC Generator Online (SHA-256, SHA-1, SHA-384, SHA-512) — Free & Private\n\n> Generate HMAC signatures with SHA-256, SHA-1, SHA-384 or SHA-512 — free, privacy-first edge API, zero tracking. Hex or Base64 output. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://hmac-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://hmac-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/hmac-generator\n- [All 38 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# HMAC Generator Online (SHA-256, SHA-1, SHA-384, SHA-512) — Free & Private\n\n> Generate HMAC signatures with SHA-256, SHA-1, SHA-384 or SHA-512 — free, privacy-first edge API, zero tracking. Hex or Base64 output. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://hmac-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://hmac-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/hmac-generator\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

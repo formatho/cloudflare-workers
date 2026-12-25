@@ -312,7 +312,7 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 
-const LLMS_TXT = "# JWT Generator Online — Sign & Verify HS256 — Free & Private\n\n> Create and verify JSON Web Tokens instantly — sign custom claims with HS256/HS384/HS512, add expiry, check signatures & exp/nbf. Free, privacy-first, zero tracking. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://jwt-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://jwt-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/jwt\n- [All 40 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# JWT Generator Online — Sign & Verify HS256 — Free & Private\n\n> Create and verify JSON Web Tokens instantly — sign custom claims with HS256/HS384/HS512, add expiry, check signatures & exp/nbf. Free, privacy-first, zero tracking. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://jwt-generator-formatho.filesformatho.workers.dev/\n- [JSON API]: https://jwt-generator-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/jwt\n- [All 71 Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {
