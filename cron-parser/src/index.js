@@ -73,7 +73,7 @@ footer { margin-top: 2.5rem; border-top: 1px solid #8884; padding-top: 1rem; fon
 </div>
 <h2>Usage</h2>
 <pre><code>curl "${HOST}/api?expr=0+9+*+*+1-5"</code></pre>
-<p>Returns a plain-English explanation of the expression plus the next 5 run times (UTC). Supports standard 5-field cron and @yearly/@monthly/@weekly/@daily/@hourly/@reboot aliases.</p>
+<p>Returns a plain-English explanation of the expression plus its next run times (UTC) — 5 by default, up to 20 with the count parameter. Supports standard 5-field cron: month and day names (jan or january, mon or monday — case-insensitive), day-of-week 0–7 (0 and 7 are both Sunday), plus @yearly, @annually, @monthly, @weekly, @daily, @midnight and @hourly aliases.</p>
 <p>Full parameter reference: <a href="${HOST}/api">/api endpoint</a>.</p>
 <div class="privacy"><strong>Privacy-first:</strong> expressions are parsed in-memory at the edge. No logs, no analytics, no cookies.</div>
 <h2>Full browser tool</h2>
@@ -134,8 +134,11 @@ function parseField(field, min, max, names) {
   function val(s) {
     if (/^\d+$/.test(s)) return parseInt(s, 10);
     if (names) {
-      const i = names.indexOf(s.charAt(0).toUpperCase() + s.slice(1).toLowerCase());
-      if (i !== -1) return i + (names === MONTHS ? 1 : 0);
+      const n = s.toLowerCase();
+      for (let i = 0; i < names.length; i++) {
+        const full = names[i].toLowerCase();
+        if (n === full || n === full.slice(0, 3)) return i + (names === MONTHS ? 1 : 0);
+      }
     }
     return null;
   }
@@ -146,7 +149,7 @@ function explain(fields) {
   const fmtList = (arr, unit) => arr.length === 1 ? `${unit} ${arr[0]}` : `${unit}s ${arr.join(', ')}`;
   const parts = [];
   if (m.length === 60 && h.length === 24) parts.push('every minute');
-  else if (h.length === 24) parts.push(`at minute ${m.length === 1 ? m[0] : 's ' + m.join(', ')} of every hour`);
+  else if (h.length === 24) parts.push(`at minute${m.length === 1 ? ' ' + m[0] : 's ' + m.join(', ')} of every hour`);
   else parts.push(`at ${String(h[0]).padStart(2,'0')}:${String(m.length === 1 ? m[0] : m[0]).padStart(2,'0')}${h.length > 1 ? ` (hours ${h.join(', ')})` : ''}${m.length > 1 && h.length === 1 ? `, minutes ${m.join(', ')}` : ''}`);
   if (dow.length === 7 && dom.length === 31) parts.push('every day');
   else if (dom.length !== 31) parts.push(`on day${dom.length > 1 ? 's' : ''} ${dom.join(', ')} of the month`);
@@ -172,7 +175,7 @@ function nextRuns(fields, count) {
     if (mon.has(d.getUTCMonth() + 1) && dayMatches(d)) {
       if (h.has(d.getUTCHours()) && m.has(d.getUTCMinutes())) {
         runs.push(d.toISOString().replace('.000Z', 'Z'));
-        d.setUTCHours(d.getUTCHours() + 1, 0, 0, 0);
+        d.setUTCMinutes(d.getUTCMinutes() + 1);
         continue;
       }
       if (!h.has(d.getUTCHours())) { d.setUTCHours(d.getUTCHours() + 1, 0, 0, 0); continue; }
@@ -197,9 +200,11 @@ function handleApi(request) {
     parseField(fields[1], 0, 23),
     parseField(fields[2], 1, 31),
     parseField(fields[3], 1, 12, MONTHS),
-    parseField(fields[4], 0, 6, DAYS),
+    parseField(fields[4], 0, 7, DAYS),
   ];
   if (parsed.some(p => p === null)) return Response.json({ error: 'Invalid cron expression', expr: fields.join(' ') }, { status: 400, headers: JSON_HEADERS });
+  // Standard cron: day-of-week accepts 0-7, where 0 and 7 are both Sunday.
+  parsed[4] = [...new Set(parsed[4].map(v => v % 7))];
   return Response.json({
     expression: fields.join(' '),
     alias_used: alias || null,
