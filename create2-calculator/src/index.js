@@ -845,13 +845,13 @@ footer { margin-top: 2.5rem; border-top: 1px solid #8884; padding-top: 1rem; fon
 </div>
 <h2>Usage</h2>
 <pre><code>curl "${HOST}/api?factory=0x0000000000000000000000000000000000000000&amp;salt=0x0&amp;init_code=0x00"
-# → { "create2_address": "0x4D1A2e2bB4F88F0250f26Ffff098B0b30B26BF38", ... }
+# → { "create2_address": "0x4d1a2e2bb4f88f0250f26ffff098b0b30b26bf38", ... }
 
-curl "${HOST}/api?factory=0xdeadbeef00000000000000000000000000000000&amp;salt=0xfeed&amp;init_code=0x00"
-# → { "create2_address": "0xD04116cDd17beBE565EB2422F2497E06cC1C9833", ... }</code></pre>
+curl "${HOST}/api?factory=0xdeadbeef00000000000000000000000000000000&amp;salt=0x000000000000000000000feed000000000000000000000000000000000000&amp;init_code=0x00"
+# → { "create2_address": "0xd04116cdd17bebe565eb2422f2497e06cc1c9833", ... }</code></pre>
 <p>Parameters: <code>factory</code> (deployer contract, 40 hex chars), <code>salt</code> (≤64 hex chars, zero-padded on the left to 32 bytes), and either <code>init_code</code> (creation bytecode hex) or <code>init_code_hash</code> (64-hex keccak-256 digest, skips the inner hash). GET or POST JSON — <code>{"factory": "0x…", "salt": "0x…", "init_code": "0x…"}</code>.</p>
 <p><strong>Why it matters:</strong> CREATE2 addresses depend only on the deployer, a salt, and the init code hash — so you can know a counterfactual contract's address before anyone deploys it (state channels, deterministic factory layouts, vanity addresses).</p>
-<p>Both example addresses above are official EIP-1014 test vectors — handy for checking any implementation.</p>
+<p>Both example addresses above are official EIP-1014 test vectors (spec examples 0 and 2 — the EIP table lists them in mixed case; addresses are case-insensitive) — handy for checking any implementation.</p>
 <p>Full parameter reference: <a href="${HOST}/api">/api endpoint</a>.</p>
 <div class="privacy"><strong>Privacy-first:</strong> hashing happens in-memory at the edge and your bytecode is never logged or stored.</div>
 <h2>Full browser tool</h2>
