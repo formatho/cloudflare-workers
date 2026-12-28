@@ -1,4 +1,4 @@
-// Privacy-First ENS Namehash Calculator API (ENSIP-2/EIP-137) — formatho.com
+// Privacy-First ENS Namehash Calculator API (ENSIP-1/EIP-137) — formatho.com
 
 // --- Keccak core vendored from js-sha3 v0.9.3 © Chen, Yi-Cyuan (MIT) — https://github.com/emn178/js-sha3 ---
 // keccak256 here is the ORIGINAL Keccak padding (0x01) used by Ethereum — not FIPS-202 SHA3-256 (0x06).
@@ -678,7 +678,7 @@ function hexToBytes(h) {
   return out;
 }
 
-// --- App: ENS Namehash Calculator (ENSIP-2 / EIP-137) — formatho.com ---
+// --- App: ENS Namehash Calculator (ENSIP-1 / EIP-137) — formatho.com ---
 const JSON_HEADERS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
@@ -703,7 +703,7 @@ function concatBytes(a, b) {
   return out;
 }
 
-// ENSIP-2: node = 0x00*32; for each label from right to left:
+// ENSIP-1: node = 0x00*32; for each label from right to left:
 //   node = keccak256(node || keccak256(utf8(label)))
 function computeNamehash(labels) {
   let node = new Uint8Array(32);
@@ -777,8 +777,8 @@ const LANDING_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ENS Namehash Calculator (ENSIP-2) — Free &amp; Private</title>
-<meta name="description" content="Compute the ENS namehash (ENSIP-2 node hash) of any ENS name like alice.eth, with per-label labelhashes. Free, privacy-first API with zero tracking. Full tool on formatho.com.">
+<title>ENS Namehash Calculator (ENSIP-1) — Free &amp; Private</title>
+<meta name="description" content="Compute the ENS namehash (ENSIP-1 node hash) of any ENS name like alice.eth, with per-label labelhashes. Free, privacy-first API with zero tracking. Full tool on formatho.com.">
 <link rel="canonical" href="${HOST}/">
 <style>
 :root { color-scheme: light dark; }
@@ -798,9 +798,9 @@ footer { margin-top: 2.5rem; border-top: 1px solid #8884; padding-top: 1rem; fon
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "ENS Namehash Calculator (ENSIP-2) — Free & Private",
+  "name": "ENS Namehash Calculator (ENSIP-1) — Free & Private",
   "url": "https://ens-namehash-formatho.filesformatho.workers.dev/",
-  "description": "Compute the ENS namehash (ENSIP-2 node hash) of any ENS name like alice.eth, with per-label labelhashes. Free, privacy-first API with zero tracking. Full tool on formatho.com.",
+  "description": "Compute the ENS namehash (ENSIP-1 node hash) of any ENS name like alice.eth, with per-label labelhashes. Free, privacy-first API with zero tracking. Full tool on formatho.com.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Any",
   "isAccessibleForFree": true,
@@ -828,8 +828,8 @@ footer { margin-top: 2.5rem; border-top: 1px solid #8884; padding-top: 1rem; fon
 
 curl "${HOST}/api?name=eth"
 # → { "namehash": "0x93cdeb708b7545dc668eb9280176169d1c33cfd8ed6f04690a0bcc88a93fc4ae", ... }</code></pre>
-<p>Pass any ENS name. GET or POST JSON — <code>{"name": "alice.eth"}</code>. Returns the ENSIP-2 namehash plus every label with its individual keccak-256 labelhash. Empty string or <code>"."</code> yields the root node <code>0x00…00</code>.</p>
-<p><strong>How it works:</strong> start from 32 zero bytes, then right-to-left over labels: <code>node = keccak256(node ‖ keccak256(utf8(label)))</code> — the exact algorithm ENSIP-2 / EIP-137 specifies.</p>
+<p>Pass any ENS name. GET or POST JSON — <code>{"name": "alice.eth"}</code>. Returns the ENSIP-1 namehash plus every label with its individual keccak-256 labelhash. Empty string or <code>"."</code> yields the root node <code>0x00…00</code>.</p>
+<p><strong>How it works:</strong> start from 32 zero bytes, then right-to-left over labels: <code>node = keccak256(node ‖ keccak256(utf8(label)))</code> — the exact algorithm ENSIP-1 / EIP-137 specifies.</p>
 <p>Full parameter reference: <a href="${HOST}/api">/api endpoint</a>.</p>
 <div class="privacy"><strong>Privacy-first:</strong> hashing happens in-memory at the edge and your input is never logged or stored.</div>
 <h2>Full browser tool</h2>
@@ -851,7 +851,7 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${HOST}/api</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>`;
 
-const LLMS_TXT = "# ENS Namehash Calculator (ENSIP-2) — Free & Private\n\n> Compute the ENS namehash (node hash) of any ENS name like alice.eth, with per-label keccak-256 labelhashes. Implements ENSIP-2 / EIP-137: node = keccak256(node || keccak256(label)) from right to left, root = 32 zero bytes. Free, privacy-first API with zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://ens-namehash-formatho.filesformatho.workers.dev/\n- [JSON API]: https://ens-namehash-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/ens-namehash\n- [All Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
+const LLMS_TXT = "# ENS Namehash Calculator (ENSIP-1) — Free & Private\n\n> Compute the ENS namehash (node hash) of any ENS name like alice.eth, with per-label keccak-256 labelhashes. Implements ENSIP-1 / EIP-137: node = keccak256(node || keccak256(label)) from right to left, root = 32 zero bytes. Free, privacy-first API with zero tracking. Full tool on formatho.com. Runs on Cloudflare's edge: zero tracking, zero data collection, nothing logged. No signup, no cookies.\n\n- [Use this tool]: https://ens-namehash-formatho.filesformatho.workers.dev/\n- [JSON API]: https://ens-namehash-formatho.filesformatho.workers.dev/api — GET and POST, CORS-enabled\n- [Full browser tool on formatho.com]: https://formatho.com/tools/ens-namehash\n- [All Formatho edge tools]: https://formatho-tools.filesformatho.workers.dev/\n- [Formatho main site]: https://formatho.com/ — 100+ free client-side developer tools\n";
 
 export default {
   async fetch(request) {

@@ -66,7 +66,7 @@ Free, fast, zero-tracking developer tool APIs running on [Cloudflare Workers](ht
 | Keccak-256 Generator | https://keccak256-formatho.filesformatho.workers.dev | `?text=hello` or `?hex=0x68656c6c6f` (Ethereum padding) |
 | Function Selector Calculator | https://function-selector-formatho.filesformatho.workers.dev | `?sig=transfer(address,uint256)`; newline-separated bulk |
 | EIP-55 Address Checksum | https://address-checksum-formatho.filesformatho.workers.dev | `?address=0x…` — checksummed form + per-position case validation |
-| ENS Namehash Calculator | https://ens-namehash-formatho.filesformatho.workers.dev | `?name=alice.eth` — ENSIP-2 node hash + per-label labelhashes |
+| ENS Namehash Calculator | https://ens-namehash-formatho.filesformatho.workers.dev | `?name=alice.eth` — ENSIP-1 node hash + per-label labelhashes |
 | CREATE2 Address Calculator | https://create2-calculator-formatho.filesformatho.workers.dev | `?factory=0x…&salt=0x…&init_code=0x…` — EIP-1014 address + 85-byte preimage (4 spec vectors) |
 | PDF Signature Checker | https://pdf-signature-checker-formatho.filesformatho.workers.dev | POST PDF (raw or `pdf_base64`) — /ByteRange coverage, unsigned bytes, SubFilter, verdict |
 | JSON Diff | https://json-diff-formatho.filesformatho.workers.dev | Compare two JSON docs — pointer paths, added/removed/changed, verified RFC 6902 patch |

@@ -1,4 +1,4 @@
-// Local tests for address-checksum (EIP-55) + ens-namehash (ENSIP-2) workers
+// Local tests for address-checksum (EIP-55) + ens-namehash (ENSIP-1) workers
 // Vectors: EIP-55 spec addresses; ENS canonical namehash values
 import addr from '../address-checksum/src/index.js';
 import ens from '../ens-namehash/src/index.js';
@@ -64,7 +64,7 @@ for (const v of SPEC) {
   t('POST JSON works', r6.status === 200 && r6.body.address === SPEC[2]);
 }
 
-console.log('ens-namehash (ENSIP-2):');
+console.log('ens-namehash (ENSIP-1):');
 {
   const r = await get(ens, '/api', { name: '' });
   t('root "" → 0x00*32', r.status === 200 && r.body.namehash === '0x' + '0'.repeat(64) && r.body.root === true);
