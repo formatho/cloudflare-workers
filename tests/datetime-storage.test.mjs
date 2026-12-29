@@ -95,28 +95,44 @@ await t('mapping address key preimage shape', async () => {
   const { body } = await ssApi('type=mapping&slot=5&key=0x90F8bf6A479F320ead074411a4B0e7944Ea8c9C1&key_type=address');
   assert.equal(body.keccak_input, '0x' + '0'.repeat(24) + '90f8bf6a479f320ead074411a4b0e7944ea8c9c1' + '0'.repeat(63) + '5');
 });
-await t('mapping string key uses keccak(key) as h(k)', async () => {
+await t('mapping string key: h(k) = RAW unpadded key bytes (docs + solc IR + cast index)', async () => {
   const { body } = await ssApi('type=mapping&slot=1&key=hello&key_type=string');
-  // keccak256("hello") = 1c8aff950685c2ed4bc3174f3472287b56d9517b9c948127319a09a7a36a_ac88 — verify prefix known: 0x1c8aff...
-  assert.equal(body.keccak_input.slice(2, 10), '1c8aff95');
-  assert.equal(body.formula.includes('keccak256(key_bytes)'), true);
+  // h(k) is "just the unpadded data": keccak_input = hex("hello") ++ bytes32(1) — 5 + 32 bytes.
+  // (2026-12-29 fix: was keccak256(key) first — wrong vs docs/soliditylang.org, solc 0.8.28 IR
+  // and foundry cast index, which all concatenate the raw key bytes.)
+  assert.equal(body.keccak_input, '0x' + '68656c6c6f' + '0'.repeat(63) + '1');
+  assert.equal(body.formula.includes('key_bytes'), true);
+  assert.equal(body.formula.includes('keccak256( keccak256'), false); // no double-hash regression
+  assert.equal(body.key_note.includes('unpadded'), true);
 });
 await t('array: data slot = keccak(pad32(slot)); element index math', async () => {
   const { body } = await ssApi('type=array&slot=2&index=7');
   const dataSlot = BigInt(body.data_slot);
   assert.equal(BigInt(body.element_slot), dataSlot + 7n); // item_size default 32 → +index
   const packed = await ssApi('type=array&slot=2&index=7&item_size=16');
-  assert.equal(BigInt(packed.body.element_slot), dataSlot + 3n); // floor(7*16/32)=3
+  assert.equal(BigInt(packed.body.element_slot), dataSlot + 3n); // floor(7 / floor(32/16))=3
 });
-await t('bytes/string: length note + chunk slots contiguous', async () => {
+await t('array packing: elements never straddle slots (uint24 = 3-byte items, solc div(index,10))', async () => {
+  const r10 = await ssApi('type=array&slot=2&index=10&item_size=3');
+  const dataSlot = BigInt(r10.body.data_slot);
+  assert.equal(BigInt(r10.body.element_slot), dataSlot + 1n); // floor(10/10)=1 — element 10 = NEXT slot
+  assert.equal(r10.body.items_per_slot, '10');
+  const r9 = await ssApi('type=array&slot=2&index=9&item_size=3');
+  assert.equal(BigInt(r9.body.element_slot), dataSlot + 0n); // element 9 still in the first slot
+  assert.equal(r9.body.packing_note.includes('never straddle'), true);
+});
+await t('bytes/string: length note (short ×2 vs long ×2+1) + chunk slots contiguous', async () => {
   const { body } = await ssApi('type=string&slot=3');
   const c = body.chunk_slots.map((x) => BigInt(x));
   assert.equal(c[1], c[0] + 1n);
   assert.equal(c[2], c[0] + 2n);
+  assert.equal(body.length_note.includes('length × 2 + 1'), true); // long-data case stated
+  assert.equal(body.length_note.includes('low bit 0 = short'), true);
 });
-await t('element: slot + offset', async () => {
+await t('element: slot + slot-offset', async () => {
   const { body } = await ssApi('type=element&slot=0x10&offset=2');
   assert.equal(body.slot_decimal, '18');
+  assert.equal(body.offset_slots, '2');
 });
 await t('POST JSON parity with GET', async () => {
   const post = await ss.fetch(new Request('https://x/api', {

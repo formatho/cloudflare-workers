@@ -735,7 +735,7 @@ curl "${HOST}/api?type=array&slot=2&index=7"
 
 # bytes/string data slot at slot 3
 curl "${HOST}/api?type=bytes&slot=3"</code></pre>
-<p>Returns the exact 32-byte storage slot (hex + decimal) and the keccak-256 preimage, per the official Solidity storage layout rules. Key types: uint, int, address, bool, bytes32, string, bytes.</p>
+<p>Returns the exact 32-byte storage slot (hex + decimal) and the keccak-256 preimage, per the official Solidity storage layout rules. Key types: uint, int, address, bool, bytes32, string, bytes. For string and bytes keys, h(k) is the raw unpadded key data — the key is not hashed first (per the Solidity docs, solc codegen and foundry cast index).</p>
 <p>Full parameter reference: <a href="${HOST}/api">/api endpoint</a>.</p>
 <div class="privacy"><strong>Privacy-first:</strong> slots are computed in-memory at the edge and never logged or stored.</div>
 <h2>Full browser tool</h2>
@@ -815,7 +815,11 @@ function parseIndexLike(raw, name, allowNegative = false) {
   return v;
 }
 
-// h(k): the 32-byte encoding of a mapping key that gets hashed with the slot
+// h(k): the key encoding that gets concatenated with the slot before the single keccak-256.
+// Solidity docs + solc 0.8.x codegen + foundry "cast index" all agree: value types are
+// padded to 32 bytes; "for strings and byte arrays, h(k) is just the unpadded data" —
+// the RAW key bytes, NOT their hash. (2026-12-29 fix: string/bytes keys were wrongly
+// hashed first; now the raw unpadded bytes are concatenated, per the spec.)
 function encodedKey(key, keyType) {
   if (key == null || key === '') throw new Error('Missing required parameter: key');
   if (keyType === 'string' || keyType === 'bytes') {
@@ -826,7 +830,7 @@ function encodedKey(key, keyType) {
       bytes = new TextEncoder().encode(key);
     }
     if (bytes.length === 0 || bytes.length > 1024) throw new Error('key must be 1-1024 bytes');
-    return { bytes: keccak256Hex(bytes), hashed: true };
+    return { bytes, hashed: false, raw: true };
   }
   if (keyType === 'address') {
     if (!/^0[xX]?[0-9a-fA-F]{40}$/.test(key)) throw new Error('address key must be 40 hex chars (with optional 0x)');
@@ -900,7 +904,7 @@ async function handleApi(request) {
 
     if (p.type === 'mapping') {
       if (!KEY_TYPES.includes(p.key_type)) return Response.json({ error: `Invalid key_type "${p.key_type}" — supported: ${KEY_TYPES.join(', ')}` }, { status: 400, headers: JSON_HEADERS });
-      const { bytes: h, hashed } = encodedKey(p.key, p.key_type);
+      const { bytes: h, raw } = encodedKey(p.key, p.key_type);
       const hBytes = typeof h === 'string' ? hexToBytes(h) : h;
       const preimage = concatBytes(hBytes, pad32(slot));
       const value = BigInt('0x' + keccak256Hex(preimage));
@@ -910,12 +914,13 @@ async function handleApi(request) {
         key: p.key,
         key_type: p.key_type,
         keccak_input: '0x' + bytesToHex(preimage),
-        formula: hashed
-          ? `keccak256( keccak256(key_bytes) ++ bytes32(${hex64(slot)}) )`
+        formula: raw
+          ? `keccak256( key_bytes ++ bytes32(${hex64(slot)}) )`
           : `keccak256( bytes32(key) ++ bytes32(${hex64(slot)}) )`,
         slot: hex64(value),
         slot_decimal: value.toString(),
       };
+      if (raw) result.key_note = 'h(k) for string/bytes keys is the raw unpadded key data — NOT its hash (Solidity storage layout docs: "for strings and byte arrays, h(k) is just the unpadded data"; matches solc codegen and foundry cast index)';
     } else if (p.type === 'array') {
       const dataSlot = BigInt('0x' + keccak256Hex(pad32(slot)));
       const itemSize = p.item_size != null ? parseIndexLike(p.item_size, 'item_size') : 32n;
@@ -931,12 +936,18 @@ async function handleApi(request) {
         formula: `data begins at keccak256(bytes32(${hex64(slot)}))`,
       };
       if (index != null) {
-        const elemSlot = dataSlot + (index * itemSize) / 32n;
+        // Solidity packs array elements WITHOUT straddling a slot boundary: floor(32/item_size)
+        // elements share each 32-byte slot (solc IR for uint24[]: slot = data + div(index, 10),
+        // byte offset = (index % 10) × 3). (2026-12-29 fix: was floor(index × item_size / 32),
+        // which only matched item sizes that divide 32.)
+        const perSlot = 32n / itemSize;
+        const elemSlot = dataSlot + index / perSlot;
         result.index = index.toString();
         result.item_size_bytes = itemSize.toString();
+        result.items_per_slot = perSlot.toString();
         result.element_slot = hex64(elemSlot);
-        result.element_formula = `keccak256(bytes32(base)) + floor(index × item_size / 32) = ${hex64(dataSlot)} + floor(${index} × ${itemSize} / 32)`;
-        result.packing_note = 'elements smaller than 32 bytes share a slot: floor(index × item_size / 32) gives the slot, bits (index × item_size) % 32 .. +item_size give the position inside it';
+        result.element_formula = `keccak256(bytes32(base)) + floor(index / floor(32/item_size)) = ${hex64(dataSlot)} + floor(${index} / ${perSlot})`;
+        result.packing_note = `elements never straddle a slot boundary: floor(32/item_size) items share each slot; element ${index} is at slot offset floor(${index} / ${perSlot}), byte position (index mod ${perSlot}) × ${itemSize} inside that slot`;
       }
     } else if (p.type === 'bytes' || p.type === 'string') {
       const dataSlot = BigInt('0x' + keccak256Hex(pad32(slot)));
@@ -944,7 +955,7 @@ async function handleApi(request) {
         type: p.type,
         base_slot: hex64(slot),
         length_slot: hex64(slot),
-        length_note: 'length is stored at the base slot as length × 2 (low bit = 0 means short/inline)',
+        length_note: 'short data (≤31 bytes) is stored inline in the base slot itself, left-aligned, with the lowest byte holding length × 2; long data (≥32 bytes) stores length × 2 + 1 in the base slot and the bytes start at keccak256(bytes32(slot)) — low bit 0 = short, low bit 1 = long',
         data_slot: hex64(dataSlot),
         data_slot_decimal: dataSlot.toString(),
         chunk_slots: [0n, 1n, 2n].map((n) => hex64(dataSlot + n)),
@@ -952,14 +963,14 @@ async function handleApi(request) {
       };
     } else if (p.type === 'element') {
       const offset = parseIndexLike(p.offset, 'offset');
-      if (offset == null) throw new Error('Missing required parameter: offset for type=element (member offset in bytes, decimal or hex)');
+      if (offset == null) throw new Error('Missing required parameter: offset for type=element (slot offset from the base, decimal or hex — struct member slot offsets come from the compiler storage-layout JSON)');
       const value = slot + offset;
       if (value > SLOT_MAX) throw new Error('slot + offset overflows 2^256');
       result = {
         type: 'element',
         base_slot: hex64(slot),
-        offset_bytes: offset.toString(),
-        formula: `${hex64(slot)} + ${offset}`,
+        offset_slots: offset.toString(),
+        formula: `${hex64(slot)} + ${offset} (slot offset)`,
         slot: hex64(value),
         slot_decimal: value.toString(),
       };
