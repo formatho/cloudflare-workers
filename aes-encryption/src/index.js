@@ -10,7 +10,7 @@ const FULL_TOOL = 'https://formatho.com/tools/encryption';
 const MAX_BYTES = 131072; // 128 KB
 const ITER_DEFAULT = 100000;
 const ITER_MIN = 10000;
-const ITER_MAX = 310000;
+const ITER_MAX = 100000; // Cloudflare Workers PBKDF2 ceiling — deriveKey throws above this
 
 const LANDING_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -85,7 +85,7 @@ curl "${HOST}/api?envelope=%3Cbase64%3E&amp;password=hunter2&amp;mode=decrypt"
 curl -X POST "${HOST}/api" \\
   -H 'Content-Type: application/json' \\
   -d '{"mode":"encrypt","text":"secret message","password":"hunter2","iterations":100000}'</code></pre>
-<p>AES-256-GCM authenticated encryption; keys derived in-memory with PBKDF2-SHA256 (10,000–310,000 iterations, default 100,000) and a random 16-byte salt + 12-byte IV per call. The envelope embeds salt, IV and auth tag (<code>base64(salt ‖ iv ‖ ciphertext)</code>, or <code>hex</code> via <code>format</code>). Decrypt with the same password and iteration count. GET query limit 8 KB — POST for larger text (max 128 KB).</p>
+<p>AES-256-GCM authenticated encryption; keys derived in-memory with PBKDF2-SHA256 (10,000–100,000 iterations, default 100,000 — the Cloudflare Workers PBKDF2 ceiling) and a random 16-byte salt + 12-byte IV per call. The envelope embeds salt, IV and auth tag (<code>base64(salt ‖ iv ‖ ciphertext)</code>, or <code>hex</code> via <code>format</code>). Decrypt with the same password and iteration count. GET query limit 8 KB — POST for larger text (max 128 KB).</p>
 <p>Full parameter reference: <a href="${HOST}/api">/api endpoint</a>.</p>
 <div class="privacy"><strong>Privacy-first:</strong> keys are derived in-memory at the edge, never cached, logged or stored — neither password nor plaintext appears in any response other than your decryption result.</div>
 <h2>Full browser tool</h2>
@@ -146,6 +146,9 @@ async function deriveKey(password, salt, iterations) {
 }
 
 function parseIterations(raw) {
+  if (typeof raw !== 'number' && typeof raw !== 'string') {
+    throw new Error(`Invalid iterations — integer ${ITER_MIN} to ${ITER_MAX}`);
+  }
   const n = parseInt(raw, 10);
   if (!Number.isInteger(n) || n < ITER_MIN || n > ITER_MAX) {
     throw new Error(`Invalid iterations — integer ${ITER_MIN} to ${ITER_MAX}`);
@@ -165,6 +168,7 @@ async function handleApi(request, url) {
       password = q('password');
       envelope = q('envelope') ?? q('ciphertext');
       format = q('format') || 'base64';
+      iterations = q('iterations');
       if ((text !== null && text.length > 8192) || (envelope !== null && envelope.length > 200000)) {
         return Response.json({ error: 'GET query params limited to 8 KB — POST instead' }, { status: 400, headers: JSON_HEADERS });
       }
@@ -295,7 +299,7 @@ export default {
           envelope: 'encrypt output — salt ‖ iv ‖ ciphertext+tag',
           password: 'required, 1-1024 chars; derives the key via PBKDF2-SHA256',
           format: 'base64 (default) | hex',
-          iterations: 'PBKDF2 iterations 10000-310000, default 100000 — must match between encrypt and decrypt',
+          iterations: 'PBKDF2 iterations 10000-100000, default 100000 — must match between encrypt and decrypt (100000 is the Cloudflare Workers PBKDF2 ceiling)',
         },
         example: `curl "${HOST}/api?text=secret%20message&password=hunter2"`,
       }, { headers: JSON_HEADERS });
